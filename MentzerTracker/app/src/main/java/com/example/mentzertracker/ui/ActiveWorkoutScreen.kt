@@ -537,7 +537,7 @@ private fun ExercisePage(
             } else if (last == null) {
                 Text("FIRST TIME", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold,
                     letterSpacing = 2.sp, color = scheme.onSurfaceVariant)
-                Text("Find a weight you can take to failure in ${repRange.first}–${repRange.last} reps.",
+                Text("Find a weight that's hard for ${repRange.first}–${repRange.last} reps.",
                     style = MaterialTheme.typography.titleMedium, color = scheme.primary)
             }
             if (last != null) {
@@ -573,7 +573,7 @@ private fun ExercisePage(
 
         // The sets: the thing you actually came here to fill in.
         Text(
-            if (heavy) "YOUR SET · ONE TO FAILURE" else "YOUR SETS",
+            if (heavy) "YOUR SET" else "YOUR SETS",
             style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold,
             letterSpacing = 2.sp, color = scheme.onSurfaceVariant
         )

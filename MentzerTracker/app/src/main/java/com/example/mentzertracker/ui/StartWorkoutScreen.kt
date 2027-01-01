@@ -264,10 +264,10 @@ private fun IntroCard(onDismiss: () -> Unit, onPrinciples: () -> Unit) {
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Text("HIGH INTENSITY IN 3 STEPS", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+        Text("TRAIN HARD IN 3 STEPS", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
         Text("1.  Pick a workout, check it over, then tap Start.")
-        Text("2.  For each exercise, warm up, then take ONE set to true failure.")
-        Text("3.  Rest until fully recovered (5+ days) before repeating it.")
+        Text("2.  For each exercise, warm up, then do about 3 hard sets.")
+        Text("3.  Rest about 3 days before repeating it.")
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             TextButton(onClick = onPrinciples) { Text("READ THE PRINCIPLES") }
             Spacer(Modifier.width(8.dp))

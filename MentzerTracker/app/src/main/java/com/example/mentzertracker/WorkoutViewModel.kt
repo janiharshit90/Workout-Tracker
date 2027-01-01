@@ -97,6 +97,17 @@ class WorkoutViewModel(app: Application) : AndroidViewModel(app) {
     private val bodyWeightDao = db.bodyWeightDao()
     private val prefs = app.getSharedPreferences("mentzer_prefs", Context.MODE_PRIVATE)
 
+    /** One-time tweaks to saved settings when defaults change; runs before any setting is read. */
+    @Suppress("unused")
+    private val prefsMigrated: Unit = run {
+        if (!prefs.getBoolean(PREF_DEFAULTS_V3, false)) {
+            // The recovery default went from 5 to 3 days (72 hours is enough for most people).
+            // 5 was the old default, so treat a saved 5 as "never changed it" and move it to 3.
+            if (prefs.getInt(PREF_RECOVERY_DAYS, -1) == 5) prefs.edit().remove(PREF_RECOVERY_DAYS).apply()
+            prefs.edit().putBoolean(PREF_DEFAULTS_V3, true).apply()
+        }
+    }
+
     // ------------------------------------------------------------------
     // Database-backed state
     // ------------------------------------------------------------------
@@ -202,8 +213,7 @@ class WorkoutViewModel(app: Application) : AndroidViewModel(app) {
     val trackFailure: StateFlow<Boolean> = _trackFailure
 
     /**
-     * Days of full recovery Mentzer's HIT philosophy calls for before training the same
-     * exercise again. Purely informational (a badge on Today) - never blocks logging,
+     * Days of recovery before training the same exercise again (default 3 = about 72 hours). Purely informational (a badge on Today) - never blocks logging,
      * since only you know how you actually feel.
      */
     private val _recoveryDays = MutableStateFlow(prefs.getInt(PREF_RECOVERY_DAYS, DEFAULT_RECOVERY_DAYS))
@@ -1113,7 +1123,7 @@ class WorkoutViewModel(app: Application) : AndroidViewModel(app) {
         const val MAX_SETS = 10
         const val MAX_FORCED_REPS = 20
         const val MAX_NOTE_LENGTH = 300
-        const val DEFAULT_RECOVERY_DAYS = 5
+        const val DEFAULT_RECOVERY_DAYS = 3
         const val DEFAULT_REP_MIN = 6
         const val DEFAULT_REP_MAX = 10
 
@@ -1125,6 +1135,7 @@ class WorkoutViewModel(app: Application) : AndroidViewModel(app) {
         private const val PREF_UNIT = "weight_unit"
         private const val PREF_DRAFT = "draft_inputs"
         private const val PREF_HEAVY = "heavy_duty"
+        private const val PREF_DEFAULTS_V3 = "defaults_v3"
         private const val PREF_ACTIVE = "active_workout"
         private const val PREF_NOTES = "draft_notes"
         private const val PREF_INTRO_DISMISSED = "intro_dismissed"

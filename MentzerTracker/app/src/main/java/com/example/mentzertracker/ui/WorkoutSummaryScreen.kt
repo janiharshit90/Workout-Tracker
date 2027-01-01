@@ -138,7 +138,7 @@ fun WorkoutSummaryScreen(vm: WorkoutViewModel, summary: WorkoutSummary) {
             }
             item {
                 Text(
-                    "Now rest. Growth happens during recovery — give these muscles $recoveryDays+ days before hitting them again.",
+                    "Now rest. Growth happens during recovery — give these muscles about $recoveryDays days before hitting them again.",
                     style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 4.dp)
                 )
