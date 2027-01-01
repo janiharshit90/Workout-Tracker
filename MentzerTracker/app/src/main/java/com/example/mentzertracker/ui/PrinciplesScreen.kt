@@ -25,23 +25,25 @@ private data class Principle(val icon: ImageVector, val title: String, val body:
 // literature - not quoted from any single source.
 private val PRINCIPLES = listOf(
     Principle(
-        Icons.Filled.LocalFireDepartment, "Train to true failure",
-        "A work set only counts once you genuinely cannot complete another rep with good " +
-        "form. Stopping short of that point - out of habit, caution, or just counting to a " +
-        "number - is the single biggest reason people plateau despite \"working hard.\""
+        Icons.Filled.LocalFireDepartment, "Make the sets hard",
+        "A work set counts when it's genuinely hard: the last reps slow down and you'd " +
+        "struggle to squeeze out more with good form. Failure itself is optional and not " +
+        "everyone's body tolerates it often - but stopping well short, out of habit or just " +
+        "counting to a number, is the biggest reason people plateau despite \"working hard.\""
     ),
     Principle(
         Icons.Filled.HourglassEmpty, "Growth happens during recovery, not during the set",
         "The workout is the stimulus, not the result. Muscle is built in the days after, " +
         "while you sleep and eat, not under the bar. Training again before that process " +
         "finishes interrupts it - which is why this app tracks days since you last hit an " +
-        "exercise instead of just how much volume you've piled on."
+        "exercise. About 72 hours (3 days) is enough for most people; go longer if you're " +
+        "still sore or your numbers are dropping."
     ),
     Principle(
-        Icons.Filled.Warning, "More is not better - enough is better",
-        "Extra sets past the first one taken to failure mostly add fatigue, not extra growth " +
-        "signal. A handful of hard sets per exercise, done properly, outperforms a long " +
-        "routine done half-heartedly."
+        Icons.Filled.Warning, "Enough is better than more",
+        "Around 3 hard sets per exercise is plenty for most people. Piling on more mostly " +
+        "adds fatigue, not extra growth signal, and a few hard sets done properly beat a long " +
+        "routine done half-heartedly. One all-out set is still an option if you prefer it."
     ),
     Principle(
         Icons.Filled.Bolt, "Brief and infrequent, not long and constant",

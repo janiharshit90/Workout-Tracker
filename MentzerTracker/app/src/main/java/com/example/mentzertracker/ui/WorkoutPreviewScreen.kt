@@ -129,8 +129,8 @@ fun WorkoutPreviewScreen(vm: WorkoutViewModel, preview: WorkoutPreview) {
                         onSeveral = { if (heavy) vm.toggleHeavyDuty() }
                     )
                     Text(
-                        if (heavy) "One all-out set to failure per exercise"
-                        else "Log as many sets per exercise as you do",
+                        if (heavy) "One all-out set per exercise, taken as close to failure as you can"
+                        else "About 3 hard sets per exercise \u2014 log each one",
                         style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant
                     )
                 }
@@ -287,8 +287,8 @@ private fun StyleSwitch(heavy: Boolean, onHeavy: () -> Unit, onSeveral: () -> Un
             .clip(IronShape)
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, IronShape)
     ) {
-        StyleSegment("One set to failure", selected = heavy, onClick = onHeavy, modifier = Modifier.weight(1f))
         StyleSegment("Several sets", selected = !heavy, onClick = onSeveral, modifier = Modifier.weight(1f))
+        StyleSegment("One set", selected = heavy, onClick = onHeavy, modifier = Modifier.weight(1f))
     }
 }
 

@@ -137,20 +137,20 @@ fun SettingsScreen(
             SettingsSection("Training style") {
                 SwitchRow(
                     "Track training to failure",
-                    "Adds a per-set toggle for true failure, plus forced reps, negatives, rest-pause and holds",
+                    "Optional: adds a per-set \"to failure\" toggle, plus forced reps, negatives, rest-pause and holds",
                     trackFailure, vm::setTrackFailure
                 )
                 Spacer(Modifier.height(10.dp))
                 Text("Recovery target", style = MaterialTheme.typography.bodyMedium)
                 Text(
                     "Days of rest Today's \"recovering / ready\" badge expects before hitting " +
-                    "the same exercise again",
+                    "the same exercise again. About 3 days (72 hours) suits most people",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(3, 5, 7, 10).forEach { d ->
+                    listOf(2, 3, 4, 5, 7).forEach { d ->
                         FilterChip(
                             selected = recoveryDays == d,
                             onClick = { vm.setRecoveryDays(d) },

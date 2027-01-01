@@ -47,7 +47,7 @@ val ROUTINES: List<Routine> = listOf(
         key = "ideal",
         title = "Classic Split",
         summary = "A classic high-intensity split, run as a cycle: Chest & Back → Legs → Shoulders & Arms → Legs. " +
-            "One set to failure each, pre-exhaust supersets, 4-7 days between workouts.",
+            "About 3 hard sets each, pre-exhaust supersets, roughly 3 days between workouts.",
         workouts = listOf(
             RoutineWorkout("Chest & Back", listOf(PEC_DECK, INCLINE_PRESS, PULLOVER, PULLDOWN, DEADLIFT)),
             RoutineWorkout("Legs", listOf(LEG_EXTENSION, LEG_PRESS, LEG_CURL, CALF_RAISE)),
@@ -58,7 +58,7 @@ val ROUTINES: List<Routine> = listOf(
         key = "consolidated",
         title = "Consolidation",
         summary = "Two short workouts of big compound lifts, " +
-            "alternated with a week or more of rest in between.",
+            "alternated with a few days of rest in between.",
         workouts = listOf(
             RoutineWorkout("Consolidation A", listOf(SQUAT, PULLDOWN.copy(cue = "Pull elbows to the ribs; full stretch at the top"), DIPS.copy(cue = "Upright torso; full range you can control"))),
             RoutineWorkout("Consolidation B", listOf(DEADLIFT, CALF_RAISE))
