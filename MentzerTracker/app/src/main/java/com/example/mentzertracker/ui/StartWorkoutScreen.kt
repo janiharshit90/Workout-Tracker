@@ -2,6 +2,8 @@
 
 package com.example.mentzertracker.ui
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -35,6 +37,7 @@ import com.example.mentzertracker.data.WorkoutTemplate
 import com.example.mentzertracker.ui.theme.Iron
 import com.example.mentzertracker.ui.theme.IronShape
 import com.example.mentzertracker.util.daysAgo
+import com.example.mentzertracker.util.formatDate
 import com.example.mentzertracker.util.sessionsByDay
 import com.example.mentzertracker.util.relativeDay
 
@@ -58,6 +61,10 @@ fun StartWorkoutScreen(vm: WorkoutViewModel, onOpenPrinciples: () -> Unit) {
     val history by vm.history.collectAsState()
     val recoveryDays by vm.recoveryDays.collectAsState()
     val introDismissed by vm.introDismissed.collectAsState()
+    val backupDue by vm.backupDue.collectAsState()
+    val backupLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri -> uri?.let(vm::exportBackup) }
 
     var showAddTemplate by remember { mutableStateOf(false) }
     var showRoutines by remember { mutableStateOf(false) }
@@ -120,6 +127,15 @@ fun StartWorkoutScreen(vm: WorkoutViewModel, onOpenPrinciples: () -> Unit) {
                 sessionsByDay = sessionsByDay, templates = templateIndex,
                 lastWorkoutDate = lastWorkout, recoveryDays = recoveryDays
             )
+        }
+
+        if (backupDue) {
+            item {
+                BackupCard(
+                    onBackup = { backupLauncher.launch("rarelift-backup-${formatDate(System.currentTimeMillis(), "yyyy-MM-dd")}.json") },
+                    onLater = vm::snoozeBackupReminder
+                )
+            }
         }
 
         if (!introDismissed && history.isEmpty()) {
@@ -272,6 +288,28 @@ private fun IntroCard(onDismiss: () -> Unit, onPrinciples: () -> Unit) {
             TextButton(onClick = onPrinciples) { Text("READ THE PRINCIPLES") }
             Spacer(Modifier.width(8.dp))
             Button(onClick = onDismiss, shape = IronShape) { Text("GOT IT") }
+        }
+    }
+}
+
+@Composable
+private fun BackupCard(onBackup: () -> Unit, onLater: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    Column(
+        Modifier.fillMaxWidth().clip(IronShape).background(scheme.surface)
+            .border(1.dp, scheme.outlineVariant, IronShape).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Text("BACK UP YOUR LOG", style = MaterialTheme.typography.titleMedium, color = scheme.primary)
+        Text(
+            "Your workouts live only on this phone. If it's lost or reset, so is your history. " +
+                "A backup takes a few seconds \u2014 save the file to Drive or email it to yourself.",
+            style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant
+        )
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            TextButton(onClick = onLater) { Text("LATER") }
+            Spacer(Modifier.width(8.dp))
+            Button(onClick = onBackup, shape = IronShape) { Text("BACK UP NOW") }
         }
     }
 }
