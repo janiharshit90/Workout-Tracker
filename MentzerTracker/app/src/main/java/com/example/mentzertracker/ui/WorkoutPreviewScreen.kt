@@ -62,6 +62,16 @@ fun WorkoutPreviewScreen(vm: WorkoutViewModel, preview: WorkoutPreview) {
         preview.exerciseIds.mapNotNull { byId[it] }
     }
 
+    val templateExercises by vm.templateExercises.collectAsState()
+    val templateSupersets by vm.templateSupersets.collectAsState()
+    var showSaveAs by remember { mutableStateOf(false) }
+    if (showSaveAs) {
+        NameDialog(
+            title = "Save as a workout", confirmLabel = "Save",
+            onDismiss = { showSaveAs = false },
+            onConfirm = { vm.savePreviewAsNewTemplate(it); showSaveAs = false }
+        )
+    }
     var showPicker by remember { mutableStateOf(false) }
     var showNewExercise by remember { mutableStateOf(false) }
     if (showPicker) {
@@ -250,6 +260,25 @@ fun WorkoutPreviewScreen(vm: WorkoutViewModel, preview: WorkoutPreview) {
                     Icon(Icons.Filled.Add, null)
                     Spacer(Modifier.width(12.dp))
                     Text("ADD EXERCISE", style = MaterialTheme.typography.titleMedium)
+                }
+            }
+
+            // Keep what you changed here: update the workout, or turn a custom one into a workout.
+            val savedIds = preview.templateId?.let { templateExercises[it] }
+            val savedLinks = preview.templateId?.let { templateSupersets[it].orEmpty() }.orEmpty()
+            val changed = preview.templateId != null &&
+                (savedIds != preview.exerciseIds || savedLinks != cleanSupersets(preview.exerciseIds, preview.supersets))
+            if (preview.pastDate == null && exercises.isNotEmpty() && (changed || preview.templateId == null)) {
+                item {
+                    TextButton(
+                        onClick = { if (preview.templateId == null) showSaveAs = true else vm.savePreviewToTemplate() },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            if (preview.templateId == null) "SAVE AS A WORKOUT" else "SAVE CHANGES TO ${preview.name.uppercase()}",
+                            style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
             }
         }

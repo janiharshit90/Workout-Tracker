@@ -2,6 +2,9 @@
 
 package com.example.mentzertracker.ui
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
@@ -28,7 +31,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import com.example.mentzertracker.WorkoutViewModel
+import com.example.mentzertracker.reminder.ReadyReminder
 import com.example.mentzertracker.update.UpdateState
 import com.example.mentzertracker.update.UpdateViewModel
 import com.example.mentzertracker.util.*
@@ -185,6 +190,40 @@ fun SettingsScreen(
             SettingsSection("Workout data") {
                 SettingsRow(Icons.Filled.FitnessCenter, "Manage exercises", null, onManageExercises)
                 SettingsRow(Icons.Filled.ListAlt, "Manage templates", null, onManageTemplates)
+            }
+        }
+
+        item {
+            SettingsSection("Reminders") {
+                val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+                var remindOn by remember { mutableStateOf(ReadyReminder.isEnabled(ctx)) }
+                var remindHour by remember { mutableIntStateOf(ReadyReminder.hour(ctx)) }
+                SwitchRow(
+                    "Remind me when I'm ready to train",
+                    "One notification when your recovery is up and a workout is ready. " +
+                        "It stops after 3 unanswered nudges, until you train again",
+                    remindOn
+                ) { on ->
+                    remindOn = on
+                    ReadyReminder.setEnabled(ctx, on)
+                    if (on && Build.VERSION.SDK_INT >= 33 &&
+                        ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                    ) askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
+                if (remindOn) {
+                    Spacer(Modifier.height(8.dp))
+                    Text("Time of day", style = MaterialTheme.typography.bodyMedium)
+                    Spacer(Modifier.height(6.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(7 to "7 am", 12 to "12 pm", 18 to "6 pm", 20 to "8 pm").forEach { (h, label) ->
+                            FilterChip(
+                                selected = remindHour == h,
+                                onClick = { remindHour = h; ReadyReminder.setHour(ctx, h) },
+                                label = { Text(label) }
+                            )
+                        }
+                    }
+                }
             }
         }
 

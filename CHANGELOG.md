@@ -4,6 +4,23 @@ Newest first. Each release is a git tag (`v1.10.0`), built and published by the 
 and picked up by the app's built-in updater. Detailed notes for older rounds are in
 [`docs/rounds/`](docs/rounds/).
 
+## 2.2.0 (next): three sets, three days, and nudges that help
+Feedback from a tester: one set to failure doesn't suit most bodies, 3 sets is the norm, and 72 hours is
+enough rest. The app now matches that.
+
+- **Recovery default is 3 days** (was 5): trained Monday, ready Thursday. Installs still on the old default
+  of 5 are moved to 3 once; any other value you chose is left alone. Settings offers 2, 3, 4, 5 or 7.
+- **"About 3 hard sets"** replaces "one set to true failure" in the Today intro, principles, the starter
+  split, the share card and the first-time hint. "Several sets" is the first choice in the workout
+  preview; "One set" is still there. Going to failure is optional.
+- **Save what you change in the preview.** Reorder, add or remove exercises, then "Save changes to
+  <workout>", or turn a custom workout into a saved one with "Save as a workout".
+- **Ready-to-train reminder (optional, Settings -> Reminders).** One notification at a time you pick,
+  only once your recovery is up, naming the workout you've gone longest without. It stops after 3
+  unanswered nudges until you train again, and is re-armed after a reboot or update.
+- **Backup reminder.** After 3 sessions, if there's been no backup in 30 days, Today shows a card with
+  "Back up now" (or "Later": snoozes a week). Doing a backup resets the clock.
+
 ## 2.1.0 (next): fixes and the best of an outside review
 A second AI (Gemini) built its own version of round 14. We compared it line by line and kept what was
 genuinely better; everything else stayed as shipped.

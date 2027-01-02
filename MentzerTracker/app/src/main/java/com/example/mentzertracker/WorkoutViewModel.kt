@@ -149,6 +149,21 @@ class WorkoutViewModel(app: Application) : AndroidViewModel(app) {
     val templates: StateFlow<List<WorkoutTemplate>> = templateDao.getAllTemplates()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
+    // --- Backup reminder ------------------------------------------------------------------------
+    private val _lastBackupAt = MutableStateFlow(prefs.getLong(PREF_LAST_BACKUP, 0L))
+    private val _backupSnoozedUntil = MutableStateFlow(prefs.getLong(PREF_BACKUP_SNOOZE, 0L))
+
+    /** True when Today should nudge you to back up (see [backupDue]). */
+    val backupDue: StateFlow<Boolean> = combine(history, _lastBackupAt, _backupSnoozedUntil) { h, last, snooze ->
+        backupDue(h.map { it.sessionDate }.distinct().size, last, snooze, System.currentTimeMillis())
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+
+    fun snoozeBackupReminder() {
+        val until = System.currentTimeMillis() + 7L * 86_400_000L
+        _backupSnoozedUntil.value = until
+        prefs.edit().putLong(PREF_BACKUP_SNOOZE, until).apply()
+    }
+
     /** templateId -> ordered exerciseIds. Reactive, so edits show up everywhere instantly. */
     val templateExercises: StateFlow<Map<Long, List<Long>>> = templateDao.observeAllTemplateExercises()
         .map { rows -> rows.groupBy { it.templateId }.mapValues { (_, l) -> l.sortedBy { it.sortOrder }.map { it.exerciseId } } }
@@ -343,6 +358,34 @@ class WorkoutViewModel(app: Application) : AndroidViewModel(app) {
             p.exerciseIds, p.supersets, p.exerciseIds.indexOf(exerciseId), delta
         )
         _preview.value = p.copy(exerciseIds = ids, supersets = ss)
+    }
+
+    /** Writes the previewed list (order, additions, removals, supersets) back to its workout. */
+    fun savePreviewToTemplate() {
+        val p = _preview.value ?: return
+        val id = p.templateId ?: return
+        updateTemplate(id, p.name, p.exerciseIds, p.supersets)
+    }
+
+    /** Saves a custom workout's exercises as a new workout, and keeps previewing it under that name. */
+    fun savePreviewAsNewTemplate(name: String) {
+        val p = _preview.value ?: return
+        viewModelScope.launch {
+            val trimmed = name.trim()
+            if (trimmed.isEmpty()) { postEvent("Give the workout a name"); return@launch }
+            if (p.exerciseIds.isEmpty()) { postEvent("Add an exercise first"); return@launch }
+            if (templateDao.getAllTemplatesOnce().any { it.name.equals(trimmed, ignoreCase = true) }) {
+                postEvent("A workout called \"$trimmed\" already exists"); return@launch
+            }
+            val id = db.withTransaction {
+                val nextOrder = (templateDao.maxSortOrder() ?: -1) + 1
+                val tid = templateDao.insertTemplate(WorkoutTemplate(name = trimmed, sortOrder = nextOrder))
+                templateDao.insertTemplateExercises(templateRows(tid, p.exerciseIds, p.supersets))
+                tid
+            }
+            _preview.value = _preview.value?.copy(templateId = id, name = trimmed)
+            postEvent("Saved as \"$trimmed\"")
+        }
     }
 
     /** Starts the previewed workout. This is the moment the clock starts. */
@@ -1050,6 +1093,9 @@ class WorkoutViewModel(app: Application) : AndroidViewModel(app) {
                     ctx.contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray(Charsets.UTF_8)) }
                         ?: throw IOException("Couldn't open the file for writing")
                 }
+                val now = System.currentTimeMillis()
+                _lastBackupAt.value = now
+                prefs.edit().putLong(PREF_LAST_BACKUP, now).apply()
                 postEvent("Backup saved")
             } catch (e: Exception) {
                 postEvent("Backup failed: ${e.message}")
@@ -1135,6 +1181,8 @@ class WorkoutViewModel(app: Application) : AndroidViewModel(app) {
         private const val PREF_UNIT = "weight_unit"
         private const val PREF_DRAFT = "draft_inputs"
         private const val PREF_HEAVY = "heavy_duty"
+        private const val PREF_LAST_BACKUP = "last_backup_at"
+        private const val PREF_BACKUP_SNOOZE = "backup_snooze_until"
         private const val PREF_DEFAULTS_V3 = "defaults_v3"
         private const val PREF_ACTIVE = "active_workout"
         private const val PREF_NOTES = "draft_notes"
